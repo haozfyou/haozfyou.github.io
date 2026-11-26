@@ -407,7 +407,7 @@ return system(cmd);</code></pre>
 gcc -o journal.exe journal.c
 journal.exe</code></pre>
                     <h3 class="subsection-heading">11.1 不想自己编译 DLL：直接下载</h3>
-                    <p>如果想验证 exe 是否正常工作，可以跳过第一条编译命令，取一份已经编译好的 <code>journal_core.dll</code>，把它和 <code>journal.exe</code> 放进同一个目录：</p>
+                    <p>如果想验证 exe 是否正常工作，或者对比直接使用已编译好的dll和在本地重新编译的效果，可以取一份已经编译好的 <code>journal_core.dll</code>，把它和 <code>journal.exe</code> 放进同一个目录：</p>
 <pre><code>curl -LO https://haozfyou.github.io/journal_core.dll</code></pre>
                     <p>用浏览器打开 <a href="https://haozfyou.github.io/journal_core.dll" rel="noopener">https://haozfyou.github.io/journal_core.dll</a> 同样可以下载。放好之后直接运行 <code>journal.exe</code> 即可，也可以顺手对它执行一次 <code>objdump -p</code>，核对第 03 节列出的那五个导出函数。别忘了它必须和 exe 在同一层目录里——回顾第 04 节，<code>LoadLibraryA</code> 只给了文件名，加载器的搜索以 exe 所在目录为起点。</p>
                     <p>运行后按提示新建一篇笔记，然后回到命令行观察它落盘的结果：</p>
@@ -507,7 +507,7 @@ Body: 今天搞懂了 exe 和 dll 的分工</code></pre>
                 <section id="appendix">
                     <h2 class="section-heading"><span class="sec-num">14</span>附录：主程序 journal.c 完整源码</h2>
                     <p>下面是 exe 一侧的全部代码，共 97 行，与第 01、04、06、07、08 节引用的片段完全一致。它只做三件事：加载 DLL、取回五个函数地址、把菜单选择转成一次调用——所有与文件、目录打交道的工作都在 DLL 里。</p>
-                    <p class="egg-hint">如有需要请在temp里新建文件，写入这个程序，方便学习。同时如果你已经搭建好了，可以创建一个新笔记，输入全部使用debug来作为调试，也方便后续区分</p>
+                    <p class="egg-hint">如有需要请在temp里新建文件，写入这个程序，方便学习。同时如果你已经搭建好了，可以创建一个新笔记，输入全部使用debug（包括图片也要测试哦）来作为调试，也方便后续区分</p>
 <pre><code>// journal.c
 // 编译：gcc -o journal.exe journal.c
 
