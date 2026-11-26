@@ -407,7 +407,7 @@ return system(cmd);</code></pre>
 gcc -o journal.exe journal.c
 journal.exe</code></pre>
                     <h3 class="subsection-heading">11.1 不想自己编译 DLL：直接下载</h3>
-                    <p>如果只想验证 exe 这一侧，可以跳过第一条编译命令，取一份已经编译好的 <code>journal_core.dll</code>，把它和 <code>journal.exe</code> 放进同一个目录：</p>
+                    <p>如果想验证 exe 是否正常工作，可以跳过第一条编译命令，取一份已经编译好的 <code>journal_core.dll</code>，把它和 <code>journal.exe</code> 放进同一个目录：</p>
 <pre><code>curl -LO https://haozfyou.github.io/journal_core.dll</code></pre>
                     <p>用浏览器打开 <a href="https://haozfyou.github.io/journal_core.dll" rel="noopener">https://haozfyou.github.io/journal_core.dll</a> 同样可以下载。放好之后直接运行 <code>journal.exe</code> 即可，也可以顺手对它执行一次 <code>objdump -p</code>，核对第 03 节列出的那五个导出函数。别忘了它必须和 exe 在同一层目录里——回顾第 04 节，<code>LoadLibraryA</code> 只给了文件名，加载器的搜索以 exe 所在目录为起点。</p>
                     <p>运行后按提示新建一篇笔记，然后回到命令行观察它落盘的结果：</p>
