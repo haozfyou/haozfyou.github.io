@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="用 0.1 + 0.2 这个经典例子，讲清 IEEE 754 双精度浮点数为什么存不下 0.1，以及实际代码里该怎么比较小数" />
+    <title>0.1 + 0.2 为什么不等于 0.3 | 码点笔记</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="css/custom.css" rel="stylesheet" />
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark" id="mainNav">
+    <div class="container px-4 px-lg-5">
+        <a class="navbar-brand" href="index.html">码点笔记</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="切换导航">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ms-auto py-4 py-lg-0">
+                <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="index.html">首页</a></li>
+                <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="post.html">编码科普</a></li>
+                <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="post2.html">DLL 科普</a></li>
+                <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="post3.html">浮点数</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<header class="page-header">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="post-heading text-white">
+                    <p class="header-glyph">0.1 + 0.2 = 0.30000000000000004</p>
+                    <h1>0.1 + 0.2 为什么不等于 0.3</h1>
+                    <h2 class="subheading">一次两分钟的困惑，背后是二进制小数与 IEEE 754 的老账</h2>
+                    <span class="meta">
+                        2026 年 12 月 &nbsp;·&nbsp; 约 6 分钟 &nbsp;·&nbsp;
+                        <span class="tag-pill" style="background:rgba(255,255,255,.12);color:#e6fffa;border-color:rgba(255,255,255,.2);">浮点数</span>
+                        <span class="tag-pill" style="background:rgba(255,255,255,.12);color:#e6fffa;border-color:rgba(255,255,255,.2);">IEEE 754</span>
+                        <span class="tag-pill" style="background:rgba(255,255,255,.12);color:#e6fffa;border-color:rgba(255,255,255,.2);">精度</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+<article class="mb-5">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7 post-content">
+                <p class="lead-note">
+                    几乎每种语言里都能写出这样一行代码：<code>0.1 + 0.2</code>，然后得到一个尾巴很长的 <code>0.30000000000000004</code>。它既不是 bug，也不是某个语言的怪癖，而是「用二进制存十进制小数」这件事本身带来的必然结果。
+                </p>
+                <section id="sec-phenomenon">
+                    <h2 class="section-heading"><span class="sec-num">01</span>先看现象</h2>
+                    <p>Python、JavaScript、C 里跑出来的结果都一样：</p>
+<pre><code>&gt; 0.1 + 0.2
+0.30000000000000004
+&gt; 0.1 + 0.2 == 0.3
+False</code></pre>
+                    <p>但有意思的是，打印 <code>0.1</code> 和 <code>0.2</code> 本身却是干干净净的。因为打印时只输出足够区分相邻两个浮点数的最短位数，误差被藏了起来；一旦相加，误差被放大到第 17 位，就露馅了。</p>
+                </section>
+                <div class="divider"></div>
+                <section id="sec-binary">
+                    <h2 class="section-heading"><span class="sec-num">02</span>二进制里写不下 0.1</h2>
+                    <p>十进制里，<code>1/3</code> 是 <code>0.333…</code>，写不完。二进制里也有同样的「写不完」：只有分母是 2 的幂的分数才能被有限位表示，而 <code>0.1</code> 就是 <code>1/10</code>，分母带着因子 5。</p>
+<pre><code>0.1 (十进制) = 0.0001100110011001100... (二进制, 1100 循环)</code></pre>
+                    <p>双精度只有 52 位有效数字，循环到这里必然被截断，于是存进去的是一个「最接近 0.1 的值」，而不是 0.1 本身。</p>
+                </section>
+                <div class="divider"></div>
+                <section id="sec-ieee">
+                    <h2 class="section-heading"><span class="sec-num">03</span>64 位是怎么分给一个数的</h2>
+                    <p>IEEE 754 的双精度把 64 个二进制位切成三段：</p>
+                    <div class="table-wrap">
+                        <table class="enc-table">
+                            <caption>double 的三段结构</caption>
+                            <thead>
+                                <tr><th>段</th><th>位数</th><th>作用</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>符号位</td><td class="mono">1</td><td>0 为正，1 为负</td></tr>
+                                <tr><td>指数</td><td class="mono">11</td><td>决定小数点浮在哪，带偏移量 1023</td></tr>
+                                <tr><td>尾数</td><td class="mono">52</td><td>有效数字，默认省略前导的 1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>52 位尾数约等于十进制的 15～17 位有效数字。这就是为什么 <code>0.1 + 0.2</code> 的误差落在第 17 位上——它刚好是这套格子的边界。</p>
+                </section>
+                <div class="divider"></div>
+                <section id="sec-howto">
+                    <h2 class="section-heading"><span class="sec-num">04</span>那实际代码里该怎么办</h2>
+                    <p>结论很简单：<strong>不要用 <code>==</code> 比较两个浮点数</strong>。要么用容差比较，要么换成十进制类型。</p>
+<pre><code>import math
+from decimal import Decimal
+
+math.isclose(0.1 + 0.2, 0.3)                 # True
+Decimal("0.1") + Decimal("0.2") == Decimal("0.3")   # True</code></pre>
+                    <p>涉及金额、计量这类必须精确的场景，用十进制或整数（以「分」为单位）来存；涉及科学计算、图形、统计的场景，容忍误差反而是常态。</p>
+                    <div class="alert-tip">
+                        <strong><i class="fas fa-lightbulb me-1"></i>提示：</strong>想看某个小数在内存里到底存成了什么，Python 里 <code>0.1.hex()</code> 给出 <code>0x1.999999999999ap-4</code>，尾巴上的 <code>…99a</code> 就是被截断留下的痕迹。
+                    </div>
+                </section>
+                <div class="mt-4">
+                    <span class="tag-pill">浮点数</span>
+                    <span class="tag-pill">IEEE 754</span>
+                    <span class="tag-pill">精度</span>
+                    <span class="tag-pill alt">isclose</span>
+                    <span class="tag-pill alt">Decimal</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+<footer>
+    <div class="container px-4 px-lg-5 text-center">
+        <p class="foot-mark">&#9670; &#9670; &#9670;</p>
+        <p>
+            码点笔记 &copy; 2026<br>
+            <small>
+                示例输出在 CPython 3.12 与 Node.js 22 上实测一致；
+                浮点格式定义以
+                <a href="https://en.wikipedia.org/wiki/IEEE_754" target="_blank" rel="noopener">IEEE 754</a>
+                标准为准。
+            </small>
+        </p>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/scripts.js"></script>
+</body>
+</html>

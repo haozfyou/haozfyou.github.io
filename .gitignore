@@ -1,7 +1,7 @@
 # ==========================================================
 # GitHub Pages 只发布静态站点本体
 #
-#   放行：index.html / post.html / post2.html / css/ / js/ / journal_core.dll
+#   放行：index.html / post.html / post2.html / post3.html / css/ / js/ / journal_core.dll
 #   其余一切文件默认不提交，包括：
 #     谜底.txt  Voucher_Code.txt  moji_cipher.txt  puzzle_cipher.txt  gift
 #     verify.py  xor_cipher.py  xor_cipher.ps1
@@ -16,6 +16,7 @@
 !/index.html
 !/post.html
 !/post2.html
+!/post3.html
 !/css/
 !/js/
 !/gift
